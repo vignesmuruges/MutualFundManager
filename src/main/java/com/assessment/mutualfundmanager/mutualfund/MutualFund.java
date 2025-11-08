@@ -58,17 +58,17 @@ public class MutualFund {
     @Column(name = "is_active")
     private boolean isActive = true;
 
-    public static MutualFundResponse toResponse(MutualFund mutualFund) {
+    public MutualFundResponse toResponse() {
         return new MutualFundResponse(
-                mutualFund.getFundId(),
-                mutualFund.getName(),
-                mutualFund.getNavValue(),
-                mutualFund.getNavUpdatedDate(),
-                mutualFund.getCreatedAt(),
-                mutualFund.getUpdatedAt(),
-                mutualFund.getCreatedBy(),
-                mutualFund.getUpdatedBy(),
-                mutualFund.isActive());
+                this.getFundId(),
+                this.getName(),
+                this.getNavValue(),
+                this.getNavUpdatedDate(),
+                this.getCreatedAt(),
+                this.getUpdatedAt(),
+                this.getCreatedBy(),
+                this.getUpdatedBy(),
+                this.isActive());
     }
 
     public static MutualFund buildMutualFund(MutualFundRequest request, String currentUser) {

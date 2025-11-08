@@ -4,10 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundNavHistoryResponse;
 import jakarta.persistence.*;
 
 import org.hibernate.annotations.CreationTimestamp;
+
+import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundNavHistoryResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -43,12 +44,12 @@ public class MutualFundNavHistory {
     @Column(name = "created_by")
     private String createdBy;
 
-    public static MutualFundNavHistoryResponse toHistoryResponse(MutualFundNavHistory history) {
+    public MutualFundNavHistoryResponse toHistoryResponse() {
         return new MutualFundNavHistoryResponse(
-                history.getId(),
-                history.getNavValue(),
-                history.getNavDate(),
-                history.getCreatedAt(),
-                history.getCreatedBy());
+                this.getId(),
+                this.getNavValue(),
+                this.getNavDate(),
+                this.getCreatedAt(),
+                this.getCreatedBy());
     }
 }

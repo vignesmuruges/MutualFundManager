@@ -15,7 +15,6 @@ import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundRequest;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundResponse;
 
 import static com.assessment.mutualfundmanager.mutualfund.MutualFund.buildMutualFund;
-import static com.assessment.mutualfundmanager.mutualfund.MutualFund.toResponse;
 
 @Service
 public class MutualFundService {
@@ -42,7 +41,7 @@ public class MutualFundService {
         String currentUser = getCurrentUsername();
         MutualFund mutualFund = buildMutualFund(request, currentUser);
         MutualFund saved = mutualFundRepository.save(mutualFund);
-        return toResponse(saved);
+        return saved.toResponse();
     }
 
     public MutualFundResponse getMutualFundById(UUID fundId) {
@@ -55,7 +54,7 @@ public class MutualFundService {
                                                 "Mutual fund not found with ID: " + fundId,
                                                 404,
                                                 "Not Found"));
-        return toResponse(mutualFund);
+        return mutualFund.toResponse();
     }
 
     public List<MutualFundResponse> getAllMutualFunds() {
@@ -87,19 +86,22 @@ public class MutualFundService {
         return navRequests.stream()
                 .map(
                         navRequest -> {
-                            MutualFund mutualFund =
-                                    getMutualFund(navRequest);
+                            MutualFund mutualFund = getMutualFund(navRequest);
                             saveNavHistory(currentDate, navRequest, mutualFund, currentUser);
                             mutualFund.setNavValue(navRequest.navValue());
                             mutualFund.setNavUpdatedDate(currentDate);
                             mutualFund.setUpdatedBy(currentUser);
                             MutualFund updated = mutualFundRepository.save(mutualFund);
-                            return toResponse(updated);
+                            return updated.toResponse();
                         })
                 .collect(Collectors.toList());
     }
 
-    private void saveNavHistory(LocalDate currentDate, MutualFundNavRequest navRequest, MutualFund mutualFund, String currentUser) {
+    private void saveNavHistory(
+            LocalDate currentDate,
+            MutualFundNavRequest navRequest,
+            MutualFund mutualFund,
+            String currentUser) {
         MutualFundNavHistory history =
                 MutualFundNavHistory.builder()
                         .mutualFund(mutualFund)
@@ -116,8 +118,7 @@ public class MutualFundService {
                 .orElseThrow(
                         () ->
                                 new MutualFundManagerException(
-                                        "Mutual fund not found with ID: "
-                                                + navRequest.fundId(),
+                                        "Mutual fund not found with ID: " + navRequest.fundId(),
                                         404,
                                         "Not Found"));
     }
@@ -137,7 +138,7 @@ public class MutualFundService {
                 .map(MutualFundNavHistory::toHistoryResponse)
                 .collect(Collectors.toList());
     }
-    
+
     private String getCurrentUsername() {
         return SecurityContextHolder.getContext().getAuthentication().getName();
     }

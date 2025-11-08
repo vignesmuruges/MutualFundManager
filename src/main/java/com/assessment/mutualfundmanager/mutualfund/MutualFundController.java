@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -67,7 +69,7 @@ public class MutualFundController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<MutualFundResponse> createMutualFund(
-            @RequestBody MutualFundRequest request) {
+            @Valid @RequestBody MutualFundRequest request) {
         MutualFundResponse response = mutualFundService.createMutualFund(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -98,7 +100,7 @@ public class MutualFundController {
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/nav-update")
     public ResponseEntity<List<MutualFundResponse>> updateNavValues(
-            @RequestBody List<MutualFundNavRequest> navRequests) {
+            @Valid @RequestBody List<MutualFundNavRequest> navRequests) {
         List<MutualFundResponse> responses =
                 mutualFundService.updateNavValues(navRequests, LocalDate.now());
         return ResponseEntity.ok(responses);
