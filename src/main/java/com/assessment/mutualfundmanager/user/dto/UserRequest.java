@@ -17,5 +17,4 @@ public record UserRequest(
                         description = "Password (min 8 chars, must contain @, #, $, or %)",
                         example = "SecurePass@123",
                         requiredMode = Schema.RequiredMode.REQUIRED)
-                String password,
-        @Schema(description = "Admin privilege flag", example = "false") boolean isAdmin) {}
+                String password) {}

@@ -124,12 +124,12 @@ public class UserController {
     @Operation(
             summary = "Delete a user by username (Admin only)",
             description =
-                    "Deletes a user from the system by their username. Only accessible by admin users.")
+                    "Deactivates a user by setting their isActive flag to false. The user remains in the system but cannot login. Only accessible by admin users.")
     @ApiResponses(
             value = {
                 @ApiResponse(
                         responseCode = "204",
-                        description = "User deleted successfully",
+                        description = "User deactivated successfully",
                         content = @Content),
                 @ApiResponse(
                         responseCode = "404",
@@ -149,5 +149,38 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(@PathVariable String username) {
         userService.deleteUserByUsername(username);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Promote user to admin (Admin only)",
+            description =
+                    "Grants admin privileges to a user by their username. Only accessible by admin users.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "User successfully promoted to admin",
+                        content =
+                                @Content(
+                                        mediaType = "application/json",
+                                        schema = @Schema(implementation = UserResponse.class))),
+                @ApiResponse(
+                        responseCode = "404",
+                        description = "User not found",
+                        content = @Content),
+                @ApiResponse(
+                        responseCode = "403",
+                        description = "Forbidden - Admin access required",
+                        content = @Content),
+                @ApiResponse(
+                        responseCode = "401",
+                        description = "Unauthorized - authentication required",
+                        content = @Content)
+            })
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/add-as-admin/{username}")
+    public ResponseEntity<UserResponse> addAsAdmin(@PathVariable String username) {
+        UserResponse response = userService.addAsAdmin(username);
+        return ResponseEntity.ok(response);
     }
 }

@@ -32,7 +32,8 @@ public class User {
     private String lastName;
     private String email;
     private boolean isAdmin;
-    private boolean isActive = true;
+
+    @Builder.Default private boolean isActive = true;
 
     public static User buildUserFrom(UserRequest userRequest) {
         return User.builder()
@@ -40,7 +41,7 @@ public class User {
                 .firstName(userRequest.firstName())
                 .lastName(userRequest.lastName())
                 .email(userRequest.email())
-                .isAdmin(userRequest.isAdmin())
+                .isAdmin(false)
                 .password(userRequest.password())
                 .build();
     }
@@ -48,6 +49,7 @@ public class User {
     public UserResponse toUserResponse() {
         return new UserResponse(
                 this.getId(),
+                this.getUsername(),
                 this.getFirstName(),
                 this.getLastName(),
                 this.getEmail(),

@@ -87,6 +87,19 @@ public class UserService {
                                 () ->
                                         new MutualFundManagerException(
                                                 "User not found: " + username, 404, "Not Found"));
-        userRepository.delete(user);
+        user.setActive(false);
+        userRepository.save(user);
+    }
+
+    public UserResponse addAsAdmin(String username) {
+        User user =
+                userRepository
+                        .findByUsername(username)
+                        .orElseThrow(
+                                () ->
+                                        new MutualFundManagerException(
+                                                "User not found: " + username, 404, "Not Found"));
+        user.setAdmin(true);
+        return userRepository.save(user).toUserResponse();
     }
 }
