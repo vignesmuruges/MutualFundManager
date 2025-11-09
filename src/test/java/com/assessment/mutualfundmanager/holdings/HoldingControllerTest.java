@@ -1,15 +1,14 @@
 package com.assessment.mutualfundmanager.holdings;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,11 +16,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 
 import com.assessment.mutualfundmanager.holdings.dto.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class HoldingControllerTest {
@@ -158,8 +159,7 @@ class HoldingControllerTest {
 
     @Test
     void whenGetPortfolioSummary_thenReturnOkStatusWithSummary() {
-        when(holdingService.getPortfolioSummary(anyString()))
-                .thenReturn(portfolioSummaryResponse);
+        when(holdingService.getPortfolioSummary(anyString())).thenReturn(portfolioSummaryResponse);
 
         ResponseEntity<PortfolioSummaryResponse> response =
                 holdingController.getPortfolioSummary(authentication);

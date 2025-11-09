@@ -65,7 +65,7 @@ public class UserService {
     public UserResponse getUserByUsername(String username) {
         User user =
                 userRepository
-                        .findByUsername(username)
+                        .findByUsernameAndIsActiveTrue(username)
                         .orElseThrow(
                                 () ->
                                         new MutualFundManagerException(
@@ -82,7 +82,7 @@ public class UserService {
     public void deleteUserByUsername(String username) {
         User user =
                 userRepository
-                        .findByUsername(username)
+                        .findByUsernameAndIsActiveTrue(username)
                         .orElseThrow(
                                 () ->
                                         new MutualFundManagerException(
@@ -94,7 +94,7 @@ public class UserService {
     public UserResponse addAsAdmin(String username) {
         User user =
                 userRepository
-                        .findByUsername(username)
+                        .findByUsernameAndIsActiveTrue(username)
                         .orElseThrow(
                                 () ->
                                         new MutualFundManagerException(

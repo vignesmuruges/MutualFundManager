@@ -21,7 +21,10 @@ public record MutualFundRequest(
                         example = "125.5678",
                         requiredMode = Schema.RequiredMode.REQUIRED)
                 @NotNull(message = "NAV value is required")
-                @DecimalMin(value = "0.0001", inclusive = true, message = "NAV value must be greater than 0")
+                @DecimalMin(
+                        value = "0.0001",
+                        inclusive = true,
+                        message = "NAV value must be greater than 0")
                 BigDecimal navValue,
         @Schema(description = "NAV updated date", example = "2025-11-08")
                 LocalDate navUpdatedDate) {}

@@ -1,11 +1,5 @@
 package com.assessment.mutualfundmanager.mutualfund;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,19 +7,26 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundNavHistoryResponse;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundNavRequest;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundRequest;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundResponse;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MutualFundControllerTest {
@@ -88,7 +89,8 @@ class MutualFundControllerTest {
 
     @Test
     void whenUpdateNavValues_thenReturnOkStatusWithResponseList() {
-        MutualFundNavRequest navRequest1 = new MutualFundNavRequest(testFundId, new BigDecimal("130.00"));
+        MutualFundNavRequest navRequest1 =
+                new MutualFundNavRequest(testFundId, new BigDecimal("130.00"));
         MutualFundNavRequest navRequest2 =
                 new MutualFundNavRequest(UUID.randomUUID(), new BigDecimal("145.50"));
         List<MutualFundNavRequest> navRequests = Arrays.asList(navRequest1, navRequest2);
@@ -229,7 +231,11 @@ class MutualFundControllerTest {
     void whenGetNavHistory_thenReturnOkStatusWithHistoryList() {
         MutualFundNavHistoryResponse history1 =
                 new MutualFundNavHistoryResponse(
-                        1L, new BigDecimal("125.50"), LocalDate.now(), LocalDateTime.now(), "admin");
+                        1L,
+                        new BigDecimal("125.50"),
+                        LocalDate.now(),
+                        LocalDateTime.now(),
+                        "admin");
         MutualFundNavHistoryResponse history2 =
                 new MutualFundNavHistoryResponse(
                         2L,
@@ -259,7 +265,11 @@ class MutualFundControllerTest {
 
         MutualFundNavHistoryResponse history1 =
                 new MutualFundNavHistoryResponse(
-                        1L, new BigDecimal("125.50"), LocalDate.now(), LocalDateTime.now(), "admin");
+                        1L,
+                        new BigDecimal("125.50"),
+                        LocalDate.now(),
+                        LocalDateTime.now(),
+                        "admin");
         MutualFundNavHistoryResponse history2 =
                 new MutualFundNavHistoryResponse(
                         2L,

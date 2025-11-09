@@ -1,9 +1,5 @@
 package com.assessment.mutualfundmanager.mutualfund;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -12,6 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,15 +19,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.assessment.mutualfundmanager.exception.MutualFundManagerException;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundNavHistoryResponse;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundNavRequest;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundRequest;
 import com.assessment.mutualfundmanager.mutualfund.dto.MutualFundResponse;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MutualFundServiceTest {
@@ -104,7 +105,8 @@ class MutualFundServiceTest {
                         MutualFundManagerException.class,
                         () -> mutualFundService.createMutualFund(validMutualFundRequest));
 
-        assertEquals("Mutual fund with name 'HDFC Equity Fund' already exists", exception.getMessage());
+        assertEquals(
+                "Mutual fund with name 'HDFC Equity Fund' already exists", exception.getMessage());
         assertEquals("Duplicate Fund Name", exception.getErrorType());
 
         verify(mutualFundRepository, times(1)).findByNameAndIsActiveTrue("HDFC Equity Fund");
@@ -330,8 +332,7 @@ class MutualFundServiceTest {
         when(navHistoryRepository.findByMutualFund_FundIdOrderByNavDateDesc(testFundId))
                 .thenReturn(Arrays.asList(history1, history2));
 
-        List<MutualFundNavHistoryResponse> result =
-                mutualFundService.getNavHistory(testFundId);
+        List<MutualFundNavHistoryResponse> result = mutualFundService.getNavHistory(testFundId);
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -389,8 +390,7 @@ class MutualFundServiceTest {
         when(navHistoryRepository.findByMutualFund_FundIdOrderByNavDateDesc(testFundId))
                 .thenReturn(Arrays.asList());
 
-        List<MutualFundNavHistoryResponse> result =
-                mutualFundService.getNavHistory(testFundId);
+        List<MutualFundNavHistoryResponse> result = mutualFundService.getNavHistory(testFundId);
 
         assertNotNull(result);
         assertEquals(0, result.size());

@@ -1,13 +1,10 @@
 package com.assessment.mutualfundmanager.user;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,11 +12,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.assessment.mutualfundmanager.exception.MutualFundManagerException;
 import com.assessment.mutualfundmanager.user.dto.UserRequest;
 import com.assessment.mutualfundmanager.user.dto.UserResponse;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -36,37 +37,38 @@ class UserServiceTest {
     @BeforeEach
     void setUp() {
         validUserRequest =
-                new UserRequest(
-                        "First", "User", "test@example.com", "test.user", "Password@123");
+                new UserRequest("First", "User", "test@example.com", "test.user", "Password@123");
 
-        user = User.builder()
-                .id(1L)
-                .username("test.user")
-                .password("encodedPassword")
-                .firstName("First")
-                .lastName("User")
-                .email("test@example.com")
-                .isAdmin(false)
-                .isActive(true)
-                .build();
+        user =
+                User.builder()
+                        .id(1L)
+                        .username("test.user")
+                        .password("encodedPassword")
+                        .firstName("First")
+                        .lastName("User")
+                        .email("test@example.com")
+                        .isAdmin(false)
+                        .isActive(true)
+                        .build();
     }
 
     @Test
     void whenValidUserRequest_thenRegisterUserSuccessfully() {
         when(userRepository.findByUsername(anyString())).thenReturn(Optional.empty());
         when(passwordEncoder.encode(anyString())).thenReturn("encodedPassword");
-        
-        User savedUser = User.builder()
-                .id(1L)
-                .username("test.user")
-                .password("encodedPassword")
-                .firstName("First")
-                .lastName("User")
-                .email("test@example.com")
-                .isAdmin(false)
-                .isActive(true)
-                .build();
-        
+
+        User savedUser =
+                User.builder()
+                        .id(1L)
+                        .username("test.user")
+                        .password("encodedPassword")
+                        .firstName("First")
+                        .lastName("User")
+                        .email("test@example.com")
+                        .isAdmin(false)
+                        .isActive(true)
+                        .build();
+
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         UserResponse result = userService.registerUser(validUserRequest);
@@ -140,7 +142,8 @@ class UserServiceTest {
 
     @Test
     void whenGetUserByExistingUsername_thenReturnUserResponse() {
-        when(userRepository.findByUsername("test.user")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("test.user"))
+                .thenReturn(Optional.of(user));
 
         UserResponse result = userService.getUserByUsername("test.user");
 
@@ -149,12 +152,13 @@ class UserServiceTest {
         assertEquals("First", result.firstName());
         assertEquals("User", result.lastName());
 
-        verify(userRepository, times(1)).findByUsername("test.user");
+        verify(userRepository, times(1)).findByUsernameAndIsActiveTrue("test.user");
     }
 
     @Test
     void whenGetUserByNonExistingUsername_thenThrowException() {
-        when(userRepository.findByUsername("nonexistent")).thenReturn(Optional.empty());
+        when(userRepository.findByUsernameAndIsActiveTrue("nonexistent"))
+                .thenReturn(Optional.empty());
 
         MutualFundManagerException exception =
                 assertThrows(
@@ -163,30 +167,32 @@ class UserServiceTest {
 
         assertEquals("User not found: nonexistent", exception.getMessage());
 
-        verify(userRepository, times(1)).findByUsername("nonexistent");
+        verify(userRepository, times(1)).findByUsernameAndIsActiveTrue("nonexistent");
     }
 
     @Test
     void whenGetAllUsers_thenReturnAllUsers() {
-        User user1 = User.builder()
-                .id(1L)
-                .username("test.user")
-                .firstName("First")
-                .lastName("User")
-                .email("test@example.com")
-                .isAdmin(false)
-                .isActive(true)
-                .build();
+        User user1 =
+                User.builder()
+                        .id(1L)
+                        .username("test.user")
+                        .firstName("First")
+                        .lastName("User")
+                        .email("test@example.com")
+                        .isAdmin(false)
+                        .isActive(true)
+                        .build();
 
-        User user2 = User.builder()
-                .id(2L)
-                .username("another.user")
-                .firstName("Another")
-                .lastName("User")
-                .email("another@example.com")
-                .isAdmin(true)
-                .isActive(true)
-                .build();
+        User user2 =
+                User.builder()
+                        .id(2L)
+                        .username("another.user")
+                        .firstName("Another")
+                        .lastName("User")
+                        .email("another@example.com")
+                        .isAdmin(true)
+                        .isActive(true)
+                        .build();
 
         when(userRepository.findAll()).thenReturn(Arrays.asList(user1, user2));
 
@@ -214,19 +220,21 @@ class UserServiceTest {
 
     @Test
     void whenDeleteExistingUser_thenSetIsActiveToFalse() {
-        when(userRepository.findByUsername("test.user")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("test.user"))
+                .thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenReturn(user);
 
         userService.deleteUserByUsername("test.user");
 
-        verify(userRepository, times(1)).findByUsername("test.user");
+        verify(userRepository, times(1)).findByUsernameAndIsActiveTrue("test.user");
         verify(userRepository, times(1)).save(user);
         assertFalse(user.isActive());
     }
 
     @Test
     void whenDeleteNonExistingUser_thenThrowException() {
-        when(userRepository.findByUsername("nonexistent")).thenReturn(Optional.empty());
+        when(userRepository.findByUsernameAndIsActiveTrue("nonexistent"))
+                .thenReturn(Optional.empty());
 
         MutualFundManagerException exception =
                 assertThrows(
@@ -235,13 +243,14 @@ class UserServiceTest {
 
         assertEquals("User not found: nonexistent", exception.getMessage());
 
-        verify(userRepository, times(1)).findByUsername("nonexistent");
+        verify(userRepository, times(1)).findByUsernameAndIsActiveTrue("nonexistent");
         verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
     void whenAddExistingUserAsAdmin_thenSetIsAdminToTrue() {
-        when(userRepository.findByUsername("test.user")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("test.user"))
+                .thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenReturn(user);
 
         UserResponse result = userService.addAsAdmin("test.user");
@@ -249,13 +258,14 @@ class UserServiceTest {
         assertNotNull(result);
         assertTrue(user.isAdmin());
 
-        verify(userRepository, times(1)).findByUsername("test.user");
+        verify(userRepository, times(1)).findByUsernameAndIsActiveTrue("test.user");
         verify(userRepository, times(1)).save(user);
     }
 
     @Test
     void whenAddNonExistingUserAsAdmin_thenThrowException() {
-        when(userRepository.findByUsername("nonexistent")).thenReturn(Optional.empty());
+        when(userRepository.findByUsernameAndIsActiveTrue("nonexistent"))
+                .thenReturn(Optional.empty());
 
         MutualFundManagerException exception =
                 assertThrows(
@@ -264,7 +274,7 @@ class UserServiceTest {
 
         assertEquals("User not found: nonexistent", exception.getMessage());
 
-        verify(userRepository, times(1)).findByUsername("nonexistent");
+        verify(userRepository, times(1)).findByUsernameAndIsActiveTrue("nonexistent");
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -272,18 +282,19 @@ class UserServiceTest {
     void whenRegisterUser_thenPasswordIsEncoded() {
         when(userRepository.findByUsername("test.user")).thenReturn(Optional.empty());
         when(passwordEncoder.encode("Password@123")).thenReturn("encodedPassword");
-        
-        User savedUser = User.builder()
-                .id(1L)
-                .username("test.user")
-                .password("encodedPassword")
-                .firstName("First")
-                .lastName("User")
-                .email("test@example.com")
-                .isAdmin(false)
-                .isActive(true)
-                .build();
-        
+
+        User savedUser =
+                User.builder()
+                        .id(1L)
+                        .username("test.user")
+                        .password("encodedPassword")
+                        .firstName("First")
+                        .lastName("User")
+                        .email("test@example.com")
+                        .isAdmin(false)
+                        .isActive(true)
+                        .build();
+
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         userService.registerUser(validUserRequest);
